@@ -185,6 +185,15 @@ class CsvColumnSource(Source):
         ]
 
 
+class TorExitAddressSource(Source):
+    def lines(self) -> list[str]:
+        return [
+            line.split()[1]
+            for line in super().lines()
+            if line.startswith("ExitAddress ")
+        ]
+
+
 class ProxyUrlSource(Source):
     def lines(self) -> list[str]:
         return [
@@ -447,6 +456,7 @@ class Ip2ProxySource(Source):
 
 SOURCES = [
     Source("https://check.torproject.org/torbulkexitlist", "tor", "tor"),
+    TorExitAddressSource("https://check.torproject.org/exit-addresses", "tor", "tor"),
     Source(f"{X4B}/vpn/ipv4.txt", "vpn"),
     Source(f"{X4B}/vpn/ipv6.txt", "vpn"),
     # Proton advertises entry IPs only; exits are NATed within the same /24

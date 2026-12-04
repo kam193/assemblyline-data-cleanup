@@ -26,6 +26,7 @@ from combine import (
     RezmossSource,
     Source,
     StaticSource,
+    TorExitAddressSource,
     slug,
 )
 
@@ -94,6 +95,23 @@ class Microsoft365SourceTests(unittest.TestCase):
 
 
 class SourceTests(unittest.TestCase):
+    def test_tor_exit_address_source_parses_exit_lines(self):
+        source = TorExitAddressSource(
+            "https://check.torproject.org/exit-addresses", "tor", "tor"
+        )
+        payload = (
+            "ExitNode 0011BD2485AD45D984EC4159C88FC066E5E3300E\n"
+            "Published 2026-12-04 01:00:00\n"
+            "LastStatus 2026-12-04 02:00:00\n"
+            "ExitAddress 192.0.2.1 2026-12-04 02:05:00\n"
+            "ExitAddress 192.0.2.2 2026-12-04 02:06:00\n"
+        )
+        with patch.object(source, "download", return_value=payload.encode()):
+            self.assertEqual(
+                source.entries(),
+                [("192.0.2.1", "tor", "tor"), ("192.0.2.2", "tor", "tor")],
+            )
+
     def test_aws_source_parses_both_ip_versions(self):
         source = AwsSource()
         payload = {
